@@ -69,5 +69,4 @@ The booking endpoint requires `doctorId`, `type` (`Chat` or `Video`), a future I
 
 ## Assessment submission
 
-1. Brief reflection and MyHealthAdvisor feedback: [`submission/reflection-and-myha-feedback.md`](submission/reflection-and-myha-feedback.md).
-2. Completed HIGH5 test result: [`submission/HIGH5-Strengths-Certificate-JoyceWoo.pdf`](submission/HIGH5-Strengths-Certificate-JoyceWoo.pdf).
+The Brief reflection and MyHealthAdvisor feedback is in [`submission/reflection-and-myha-feedback.md`](submission/reflection-and-myha-feedback.md).
