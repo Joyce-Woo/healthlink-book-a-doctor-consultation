@@ -1,0 +1,76 @@
+<header class="topbar">
+  <a class="brand" href="#top" aria-label="HealthLink home"><span class="brand-mark">✚</span><span>Health<span class="brand-accent">Link</span></span></a>
+  <nav aria-label="Main navigation"><a class="nav-active" href="#top">⌂ <span>Home</span></a></nav>
+  <button class="profile" aria-label="Patient profile"><span class="profile-avatar">JL</span><span>Jamie Lee<small>Patient</small></span><span aria-hidden="true">⌄</span></button>
+</header>
+
+<main id="top">
+  <div class="page-layout" [class.booking-open]="selectedDoctor()">
+  <section class="welcome">
+    <div class="welcome-icon" aria-hidden="true">✚</div>
+    <div><p class="eyebrow">WELCOME TO HEALTHLINK</p><h1>Consult a Doctor</h1><p class="welcome-copy">Chat or video call with a licensed doctor, 9am–10pm daily.</p></div>
+    <div class="trust-note"><span>✓</span> Care that fits your day</div>
+  </section>
+
+  <div class="dashboard">
+    <section class="panel doctors-panel" aria-labelledby="doctors-heading">
+      <div class="panel-heading"><span class="heading-icon">♧</span><div><h2 id="doctors-heading">Available Doctors</h2><p>Find the right doctor for your needs.</p></div><span class="count-pill">{{ doctors().length }} doctors</span></div>
+      @if (loadingDoctors()) { <div class="empty-state">Finding available doctors...</div> }
+      @else if (doctors().length === 0) { <div class="empty-state">No doctors are available right now. Please try again shortly.</div> }
+      @else {
+        <div class="doctor-list">
+          @for (doctor of doctors(); track doctor.id) {
+            <article class="doctor-card" [class.doctor-selected]="selectedDoctor()?.id === doctor.id">
+              <div [class]="'doctor-avatar tone-' + doctor.tone">{{ doctor.initials }}</div>
+              <div class="doctor-info"><h3>{{ doctor.name }}</h3><p class="specialty"><span aria-hidden="true">✚</span> {{ doctor.specialty }}</p><p class="availability"><span></span>{{ doctor.availability }}</p></div>
+              <button class="button-primary book-button" (click)="openBooking(doctor)">▣ <span>Book Consultation</span></button>
+            </article>
+          }
+        </div>
+      }
+      @if (doctorsError()) { <p class="error-message" role="alert">{{ doctorsError() }}</p> }
+    </section>
+
+    <section class="panel consultations-panel" aria-labelledby="consultations-heading">
+      <div class="panel-heading"><span class="heading-icon calendar-icon">▦</span><div><h2 id="consultations-heading">My Consultations</h2><p>Your upcoming and past visits.</p></div></div>
+      @if (loadingConsultations()) { <div class="empty-state">Loading your consultations...</div> }
+      @else if (consultations().length === 0) { <div class="empty-state">Your booked consultations will appear here.</div> }
+      @else {
+        <div class="consultation-list">
+          @for (consultation of consultations(); track consultation.id) {
+            <article class="consultation-row">
+              <span class="visit-icon" [class.completed-icon]="consultation.status === 'Completed'">{{ consultation.type === 'Video' ? '▣' : '▤' }}</span>
+              <div class="visit-details"><div class="visit-title"><strong>{{ consultation.doctorName }}</strong><span class="status" [class.status-completed]="consultation.status === 'Completed'">{{ consultation.status }}</span></div><p>{{ consultation.specialty }} · {{ consultation.type }}</p><small>▣ &nbsp;{{ formatDate(consultation.preferredTime) }}</small></div>
+              <span class="consultation-arrow" aria-hidden="true">›</span>
+            </article>
+          }
+        </div>
+      }
+    </section>
+  </div>
+
+    @if (selectedDoctor(); as doctor) {
+      <aside class="booking-panel" aria-labelledby="booking-heading">
+        <div class="booking-title"><div><h2 id="booking-heading">Book Consultation</h2><p>Schedule a visit with {{ doctor.name }}</p></div><button class="close-button" aria-label="Close booking form" (click)="closeBooking()">×</button></div>
+        <div class="selected-doctor"><div [class]="'doctor-avatar small-avatar tone-' + doctor.tone">{{ doctor.initials }}</div><div><strong>{{ doctor.name }}</strong><small>✚ &nbsp;{{ doctor.specialty }}</small><small class="availability"><span></span>{{ doctor.availability }}</small></div></div>
+        <form (submit)="submitBooking($event)">
+          <fieldset><legend><span class="step-number">1</span> Consultation Type</legend><div class="type-options">
+            <button type="button" class="type-option" [class.type-selected]="consultationType() === 'Chat'" (click)="consultationType.set('Chat')"><span class="option-icon">▤</span><span><strong>Chat</strong><small>Text-based consultation</small></span><span class="radio-dot"></span></button>
+            <button type="button" class="type-option" [class.type-selected]="consultationType() === 'Video'" (click)="consultationType.set('Video')"><span class="option-icon">▣</span><span><strong>Video Call</strong><small>Face-to-face consultation</small></span><span class="radio-dot"></span></button>
+          </div></fieldset>
+          <label class="field-label" for="preferred-time"><span class="step-number">2</span> Preferred Time</label>
+          <select id="preferred-time" required [value]="preferredTime()" (change)="preferredTime.set($any($event.target).value)">
+            @for (slot of availableSlots; track slot.value) { <option [value]="slot.value">{{ slot.label }}</option> }
+          </select>
+          <label class="field-label reason-label" for="reason"><span class="step-number">3</span> Reason for Visit</label>
+          <textarea id="reason" required minlength="5" maxlength="500" placeholder="Tell the doctor what you'd like help with…" [value]="reason()" (input)="reason.set($any($event.target).value)"></textarea>
+          <div class="character-count">{{ reason().length }}/500</div>
+          @if (bookingError()) { <p class="error-message" role="alert">{{ bookingError() }}</p> }
+          <button class="button-primary confirm-button" type="submit" [disabled]="submitting()">{{ submitting() ? 'Booking...' : '▣  Confirm Booking' }}</button>
+          <p class="secure-note">♙ &nbsp;Your information is secure and confidential.</p>
+        </form>
+      </aside>
+    }
+  </div>
+</main>
+<footer>HealthLink is a fictional patient portal created for a software engineering assessment.</footer>
