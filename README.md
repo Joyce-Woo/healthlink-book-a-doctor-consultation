@@ -12,12 +12,12 @@ A patient portal for browsing doctors, booking online consultations, and viewing
 ## How the project works
 
 ```mermaid
-flowchart TD
-    start["npm run dev"] --> frontend["Angular website<br/>localhost:4201"]
-    start --> backend["Express API<br/>localhost:3001"]
+graph TD
+    devCommand["npm run dev"] --> frontend["Angular website - localhost:4201"]
+    devCommand --> backend["Express API - localhost:3001"]
 
     frontend --> load["App loads doctors and consultation history"]
-    load --> proxy["/api proxy removes the /api prefix"]
+    load --> proxy["Angular proxy removes /api and forwards requests to the API"]
     proxy --> getDoctors["GET /doctors"]
     proxy --> getVisits["GET /consultations"]
     getDoctors --> data["Seeded in-memory data"]
